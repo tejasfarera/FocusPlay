@@ -83,7 +83,7 @@ struct FocusModeView: View {
         timer = Timer.scheduledTimer(withTimeInterval: 1, repeats: true) { _ in
             elapsedSeconds += 1
             
-            if elapsedSeconds % 12 == 0 {
+            if elapsedSeconds % 120 == 0 {
                 points += 1
                 let badge = BadgeManager.randomBadge()
                 
@@ -102,25 +102,25 @@ struct FocusModeView: View {
     
     func resumeSession(sessionID: String, startTime: Double) {
         do {
-                let sessions = try modelContext.fetch(FetchDescriptor<Session>())
-                if let existingSession = sessions.first(where: { $0.id.uuidString == sessionID }) {
-                    session = existingSession
-                    
-                    elapsedSeconds = activeElapsedSeconds
-                    points = elapsedSeconds / 120
-                    
-                    badges = []
-                    for _ in 0..<points {
-                        badges.append(BadgeManager.randomBadge())
-                    }
-                    
-                    startTimer()
-                } else {
-                    startSession()
+            let sessions = try modelContext.fetch(FetchDescriptor<Session>())
+            if let existingSession = sessions.first(where: { $0.id.uuidString == sessionID }) {
+                session = existingSession
+                
+                elapsedSeconds = activeElapsedSeconds
+                points = elapsedSeconds / 120
+                
+                badges = []
+                for _ in 0..<points {
+                    badges.append(BadgeManager.randomBadge())
                 }
-            } catch {
+                
+                startTimer()
+            } else {
                 startSession()
             }
+        } catch {
+            startSession()
+        }
     }
     
     func stopSession() {

@@ -10,6 +10,7 @@ import SwiftData
 
 @main
 struct FocusPlayApp: App {
+    @AppStorage("isUserPresent") private var isUserPresent: Bool = false
     private let sharedModelContainer: ModelContainer = {
         let schema = Schema([User.self, Session.self])
         let modelConfiguration = ModelConfiguration(schema: schema, isStoredInMemoryOnly: false)
@@ -23,8 +24,14 @@ struct FocusPlayApp: App {
 
     var body: some Scene {
         WindowGroup {
-            HomeView()
+            if self.isUserPresent {
+                HomeView()
+            } else {
+                ProfileInputView()
+            }
         }
         .modelContainer(sharedModelContainer)
     }
 }
+
+
