@@ -9,15 +9,6 @@ import Foundation
 import SwiftData
 
 @Model
-final class Item {
-    var timestamp: Date
-    
-    init(timestamp: Date) {
-        self.timestamp = timestamp
-    }
-}
-
-@Model
 class User {
     var name: String
     var imageData: Data?
@@ -55,8 +46,7 @@ struct BadgeManager {
     static let animals = ["🐅", "🦅", "🐵", "🐝"]
 
     static func randomBadge() -> String {
-        let allBadges = trees + leavesFungi + animals
-        return allBadges.randomElement() ?? "🍂"
+        return (trees + leavesFungi + animals).randomElement() ?? "🍂"
     }
 }
 

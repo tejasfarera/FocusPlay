@@ -51,5 +51,5 @@ struct HomeView: View {
 
 #Preview {
     HomeView()
-        .modelContainer(for: Item.self, inMemory: true)
+        .modelContainer(for: [User.self, Session.self], inMemory: true)
 }
