@@ -39,22 +39,25 @@ struct ProfileView: View {
                 }
 
                 Divider()
+            }
+            
+            Text("Recent Sessions")
+                .font(.headline)
 
-                Text("Recent Sessions")
-                    .font(.headline)
-
-                List(sessions) { session in
-                    VStack(alignment: .leading) {
-                        Text(session.mode)
-                            .bold()
-                        Text("Duration: \(sessionDuration(session: session))")
-                        Text("Points: \(session.points)")
-                        Text("Started: \(session.startTime, formatter: appDateFormatter)")
-                    }
+            List(sessions) { session in
+                VStack(alignment: .leading) {
+                    Text(session.mode)
+                        .bold()
+                    Text("Duration: \(sessionDuration(session: session))")
+                    Text("Points: \(session.points)")
+                    Text("Started: \(session.startTime, formatter: appDateFormatter)")
                 }
             }
         }
         .padding()
+        .onAppear {
+            print(sessions)
+        }
     }
 
     func badgeCollection(from sessions: [Session]) -> [String] {
