@@ -33,7 +33,8 @@ struct ProfileView: View {
                 ScrollView(.horizontal) {
                     HStack {
                         ForEach(badgeCollection(from: sessions), id: \.self) { badge in
-                            Text(badge).font(.largeTitle)
+                            Text(badge.icon)
+                                .font(.largeTitle)
                         }
                     }
                 }
@@ -60,7 +61,7 @@ struct ProfileView: View {
         }
     }
 
-    func badgeCollection(from sessions: [Session]) -> [String] {
+    func badgeCollection(from sessions: [Session]) -> [Badge] {
         sessions.flatMap { $0.badges }
     }
 

@@ -30,23 +30,45 @@ class Session {
     var startTime: Date
     var endTime: Date?
     var points: Int
-    var badges: [String] = []
+    var badges: [Badge] = []
     
-    init(mode: String, startTime: Date = Date()) {
+    init(mode: FocusMode, startTime: Date = Date()) {
         self.id = UUID()
-        self.mode = mode
+        self.mode = mode.rawValue
         self.startTime = startTime
         self.points = 0
     }
 }
 
-struct BadgeManager {
-    static let trees = ["🌵", "🎄", "🌲", "🌳", "🌴"]
-    static let leavesFungi = ["🍂", "🍁", "🍄"]
-    static let animals = ["🐅", "🦅", "🐵", "🐝"]
+struct Badge: Identifiable, Codable, Hashable {
+    var id = UUID()
+    let icon: String
+}
 
-    static func randomBadge() -> String {
-        return (trees + leavesFungi + animals).randomElement() ?? "🍂"
+struct BadgeManager {
+    static let trees: [Badge] = [
+        .init(icon: "🌵"),
+        .init(icon: "🎄"),
+        .init(icon: "🌲"),
+        .init(icon: "🌳"),
+        .init(icon: "🌴")
+    ]
+    
+    static let leavesFungi: [Badge] = [
+        .init(icon: "🍂"),
+        .init(icon: "🍁"),
+        .init(icon: "🍄")
+    ]
+    
+    static let animals:[Badge] = [
+        .init(icon: "🐅"),
+        .init(icon: "🦅"),
+        .init(icon: "🐵"),
+        .init(icon: "🐝")
+    ]
+
+    static func randomBadge() -> Badge {
+        return (trees + leavesFungi + animals).randomElement() ?? .init(icon: "🍂")
     }
 }
 

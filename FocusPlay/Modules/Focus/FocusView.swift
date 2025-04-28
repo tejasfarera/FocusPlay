@@ -13,20 +13,21 @@ struct FocusModeView: View {
     @Environment(\.dismiss) private var dismiss
     
     @AppStorage("activeSessionID") private var activeSessionID: String?
+    @AppStorage("activeSessionMode") private var activeSessionMode: FocusMode?
     @AppStorage("activeSessionStartTime") private var activeSessionStartTime: Double?
     @AppStorage("activeElapsedSeconds") private var activeElapsedSeconds: Int = 0
     
     @State private var timer: Timer?
     @State private var elapsedSeconds = 0
     @State private var points = 0
-    @State private var badges: [String] = []
+    @State private var badges: [Badge] = []
     
-    let mode: String
+    let mode: FocusMode
     @State private var session: Session?
     
     var body: some View {
         VStack(spacing: 24) {
-            Text(mode)
+            Text(mode.rawValue)
                 .font(.largeTitle)
                 .bold()
             
@@ -37,8 +38,10 @@ struct FocusModeView: View {
             Text("Points: \(points)")
             ScrollView(.horizontal) {
                 HStack {
-                    ForEach(badges, id: \.self) { badge in
-                        Text(badge).font(.largeTitle)
+                    ForEach(badges) { badge in
+                        Text(badge.icon)
+                            .font(.largeTitle)
+                            .transition(.scale.combined(with: .opacity))
                     }
                 }
             }
@@ -48,6 +51,8 @@ struct FocusModeView: View {
             }
             .buttonStyle(.borderedProminent)
             .padding()
+            
+            
         }
         .onAppear {
             if let sessionID = activeSessionID, let startTime = activeSessionStartTime {
@@ -67,6 +72,7 @@ struct FocusModeView: View {
         session = newSession
         
         activeSessionID = newSession.id.uuidString
+        activeSessionMode = mode
         activeSessionStartTime = newSession.startTime.timeIntervalSince1970
         activeElapsedSeconds = elapsedSeconds
         
@@ -77,10 +83,13 @@ struct FocusModeView: View {
         timer = Timer.scheduledTimer(withTimeInterval: 1, repeats: true) { _ in
             elapsedSeconds += 1
             
-            if elapsedSeconds % 120 == 0 {
+            if elapsedSeconds % 12 == 0 {
                 points += 1
                 let badge = BadgeManager.randomBadge()
-                badges.append(badge)
+                
+                withAnimation {
+                    badges.append(badge)
+                }
             }
             activeElapsedSeconds = elapsedSeconds // keep updating
         }
@@ -93,19 +102,25 @@ struct FocusModeView: View {
     
     func resumeSession(sessionID: String, startTime: Double) {
         do {
-            let sessions = try modelContext.fetch(FetchDescriptor<Session>())
-            if let existingSession = sessions.first(where: { $0.id.uuidString == sessionID }) {
-                session = existingSession
-                elapsedSeconds = activeElapsedSeconds
-                points = existingSession.points
-                badges = existingSession.badges
-                startTimer()
-            } else {
-                startSession() // fallback
+                let sessions = try modelContext.fetch(FetchDescriptor<Session>())
+                if let existingSession = sessions.first(where: { $0.id.uuidString == sessionID }) {
+                    session = existingSession
+                    
+                    elapsedSeconds = activeElapsedSeconds
+                    points = elapsedSeconds / 120
+                    
+                    badges = []
+                    for _ in 0..<points {
+                        badges.append(BadgeManager.randomBadge())
+                    }
+                    
+                    startTimer()
+                } else {
+                    startSession()
+                }
+            } catch {
+                startSession()
             }
-        } catch {
-            startSession() // fallback
-        }
     }
     
     func stopSession() {
@@ -119,6 +134,7 @@ struct FocusModeView: View {
         activeSessionID = nil
         activeSessionStartTime = nil
         activeElapsedSeconds = 0
+        activeSessionMode = nil
         
         dismiss()
     }

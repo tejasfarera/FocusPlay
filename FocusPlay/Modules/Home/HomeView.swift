@@ -8,9 +8,22 @@
 import SwiftUI
 import SwiftData
 
+enum FocusMode: String, CaseIterable {
+    case work = "Work"
+    case play = "Play"
+    case rest = "Rest"
+    case sleep = "Sleep"
+}
+
+
+class HomeViewModel: ObservableObject {
+    var selectedMode: FocusMode = .work
+}
+
 struct HomeView: View {
+    @StateObject var viewModel = HomeViewModel()
     @State private var showFocusMode = false
-    @State private var selectedMode = ""
+    @AppStorage("activeSessionMode") private var activeSessionMode: FocusMode?
     
     var body: some View {
         NavigationView {
@@ -19,12 +32,12 @@ struct HomeView: View {
                     .font(.largeTitle)
                     .bold()
 
-                ForEach(["Work", "Play", "Rest", "Sleep"], id: \.self) { mode in
+                ForEach(FocusMode.allCases, id: \.self) { mode in
                     Button {
-                        selectedMode = mode
+                        viewModel.selectedMode = mode
                         showFocusMode = true
                     } label: {
-                        Text(mode)
+                        Text(mode.rawValue)
                             .frame(maxWidth: .infinity)
                             .padding()
                             .background(Color.accentColor)
@@ -41,9 +54,16 @@ struct HomeView: View {
             }
             .padding()
             .sheet(isPresented: $showFocusMode) {
-                FocusModeView(mode: selectedMode)
+                FocusModeView(mode: viewModel.selectedMode)
+                    .interactiveDismissDisabled(true)
             }
             .navigationBarHidden(true)
+            .onAppear {
+                if let activeSessionMode {
+                    viewModel.selectedMode = activeSessionMode
+                    showFocusMode = true
+                }
+            }
         }
     }
 }
