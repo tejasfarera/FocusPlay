@@ -23,7 +23,7 @@ final class ProfileInputViewModel {
     func saveProfile() {
         let user = User(name: name, imageData: selectedImageData)
         swiftDataManager?.add(user)
-        UserDefaults.standard.set(true, forKey: "isUserPresent")
+        UserDefaultManager.isUserPresent = true
     }
 }
 

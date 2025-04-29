@@ -28,8 +28,7 @@ final class HomeViewModel {
     }
     
     private func checkPreviousActiveSession() {
-        guard let activeSessionModeString = UserDefaults.standard.object(forKey: "activeSessionMode") as? String,
-              let activeSessionMode = FocusMode(rawValue: activeSessionModeString) else {
+        guard let activeSessionMode = UserDefaultManager.activeSessionMode else {
             return
         }
         

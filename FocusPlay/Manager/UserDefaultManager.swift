@@ -47,4 +47,13 @@ class UserDefaultManager {
             defaults.set(newValue, forKey: "activeElapsedSeconds")
         }
     }
+    
+    static var isUserPresent: Bool {
+        get {
+            defaults.bool(forKey: "isUserPresent")
+        }
+        set {
+            defaults.set(newValue, forKey: "isUserPresent")
+        }
+    }
 }
