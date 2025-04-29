@@ -7,13 +7,13 @@
 
 import SwiftUI
 import PhotosUI
+import SwiftData
+import Foundation
+
 
 struct ProfileInputView: View {
-    @AppStorage("isUserPresent") private var isUserPresent: Bool = false
     @Environment(\.modelContext) private var modelContext
-    @State private var name: String = ""
-    @State private var selectedItem: PhotosPickerItem?
-    @State private var selectedImageData: Data?
+    @State private var viewModel = ProfileInputViewModel()
     
     var body: some View {
         VStack(spacing: 30) {
@@ -23,10 +23,10 @@ struct ProfileInputView: View {
                 .bold()
             
             PhotosPicker(
-                selection: $selectedItem,
+                selection: $viewModel.selectedItem,
                 matching: .images,
                 photoLibrary: .shared()) {
-                    if let data = selectedImageData, let uiImage = UIImage(data: data) {
+                    if let data = viewModel.selectedImageData, let uiImage = UIImage(data: data) {
                         Image(uiImage: uiImage)
                             .resizable()
                             .aspectRatio(contentMode: .fill)
@@ -45,21 +45,21 @@ struct ProfileInputView: View {
                             )
                     }
                 }
-                .onChange(of: selectedItem, { _, newItem in
+                .onChange(of: viewModel.selectedItem, { _, newItem in
                     Task {
                         if let data = try? await newItem?.loadTransferable(type: Data.self) {
-                            selectedImageData = data
+                            viewModel.selectedImageData = data
                         }
                     }
                 })
             
-            TextField("Enter your name", text: $name)
+            TextField("Enter your name", text: $viewModel.name)
                 .padding()
                 .background(Color.gray.opacity(0.1))
                 .cornerRadius(10)
                 .padding(.horizontal)
             
-            Button(action: saveProfile) {
+            Button(action: viewModel.saveProfile) {
                 Text("Save Profile")
                     .bold()
                     .frame(maxWidth: .infinity)
@@ -73,13 +73,13 @@ struct ProfileInputView: View {
             
             Spacer()
         }
+        .onAppear{
+            viewModel.onAssociatedScreenAppear(modelContext: modelContext)
+        }
         .padding()
     }
-    
-    func saveProfile() {
-        let user = User(name: name, imageData: selectedImageData)
-        modelContext.insert(user)
-        isUserPresent = true
-        
-    }
+}
+
+#Preview {
+    ProfileInputView()
 }
