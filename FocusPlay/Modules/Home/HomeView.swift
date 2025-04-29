@@ -38,7 +38,7 @@ struct HomeView: View {
             }
             .padding()
             .sheet(isPresented: $viewModel.showFocusMode) {
-                FocusModeView(mode: viewModel.selectedMode)
+                FocusModeView(dependencyInjection: viewModel.getFocusModeDependencyInjection())
                     .interactiveDismissDisabled(true)
             }
             .navigationBarHidden(true)

@@ -19,8 +19,12 @@ final class SwiftDataManager {
         try? modelContext.save()
     }
     
-    func fetch<T: PersistentModel>(descriptor: FetchDescriptor<T> = FetchDescriptor<T>()) -> [T] {
-        return (try? modelContext.fetch(descriptor)) ?? []
+    func save() {
+        try? modelContext.save()
+    }
+    
+    func fetch<T: PersistentModel>(descriptor: FetchDescriptor<T> = FetchDescriptor<T>()) throws -> [T] {
+        return try modelContext.fetch(descriptor)
     }
     
     func delete<T: PersistentModel>(_ model: T) {

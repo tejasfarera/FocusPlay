@@ -8,11 +8,11 @@
 import SwiftUI
 
 @Observable
-class HomeViewModel {
+final class HomeViewModel {
     var showFocusMode = false
     
     @ObservationIgnored
-    var selectedMode: FocusMode = .work
+    private var selectedMode: FocusMode = .work
     
     func onViewAppear() {
         checkPreviousActiveSession()
@@ -21,6 +21,10 @@ class HomeViewModel {
     func onTapOfFocus(mode: FocusMode) {
         selectedMode = mode
         showFocusMode = true
+    }
+    
+    func getFocusModeDependencyInjection() -> FocusModeViewModel.DependencyInjection {
+        return .init(mode: selectedMode)
     }
     
     private func checkPreviousActiveSession() {

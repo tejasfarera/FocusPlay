@@ -10,7 +10,7 @@ import PhotosUI
 import SwiftData
 
 @Observable
-final class ProfileInputViewModel: SwiftDataOperations {
+final class ProfileInputViewModel {
     var name: String = ""
     var selectedItem: PhotosPickerItem?
     var selectedImageData: Data?
@@ -25,7 +25,9 @@ final class ProfileInputViewModel: SwiftDataOperations {
         swiftDataManager?.add(user)
         UserDefaults.standard.set(true, forKey: "isUserPresent")
     }
-    
+}
+
+extension ProfileInputViewModel: SwiftDataOperations {
     func onAssociatedScreenAppear(modelContext: ModelContext) {
         self.swiftDataManager = .init(modelContext: modelContext)
     }
