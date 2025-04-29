@@ -11,6 +11,12 @@ import SwiftData
 struct ProfileView: View {
     @Query var users: [User]
     @Query(sort: \Session.startTime, order: .reverse) var sessions: [Session]
+    
+    var totalPoints: Int {
+        var sum: Int = 0
+        sessions.forEach { sum += $0.points }
+        return sum
+    }
 
     var body: some View {
         VStack(spacing: 20) {
@@ -26,7 +32,7 @@ struct ProfileView: View {
                     .font(.title)
                     .bold()
 
-                Text("Total Points: \(user.totalPoints)")
+                Text("Total Points: \(totalPoints)")
                     .font(.headline)
 
                 Text("Badges:")
@@ -56,9 +62,6 @@ struct ProfileView: View {
             }
         }
         .padding()
-        .onAppear {
-            print(sessions)
-        }
     }
 
     func badgeCollection(from sessions: [Session]) -> [Badge] {

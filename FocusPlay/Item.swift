@@ -12,13 +12,10 @@ import SwiftData
 class User {
     var name: String
     var imageData: Data?
-    var totalPoints: Int
-    var sessions: [Session] = []
     
-    init(name: String, imageData: Data? = nil, totalPoints: Int = 0) {
+    init(name: String, imageData: Data? = nil) {
         self.name = name
         self.imageData = imageData
-        self.totalPoints = totalPoints
     }
 }
 
